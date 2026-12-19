@@ -112,14 +112,13 @@ var uiKeys=[
 	["Red skull key","skullR"]
 ]
 
-func _ready():
+func _ready() -> void:
 	changeHeight(height)
 	#changeHeight(1)
 	eyeHeight = height * eyeHeightRatio
-	
-	if Engine.is_editor_hint():
-		return
-	
+
+	if Engine.is_editor_hint(): return
+
 	EGLO.bindConsole(get_tree())
 	var console = EGLO.fetchConsole(get_tree())
 	console.close.connect(enableInput)
@@ -310,36 +309,20 @@ var angDelta = 1
 var curAngle = 180
 
 
+func _physics_process(delta: float) -> void:
+	if !is_inside_tree(): return
 
-	
-
-func _physics_process(delta):
-	
-	if !is_inside_tree():
-		return
-	
 	camOffsetY = clamp(camOffsetY,-0.5*eyeHeight,0.9*height)
-	
-	if camOffsetY < 0:
-		camOffsetY = min(0,camOffsetY+delta*5)
-	
-	if camOffsetY > 0:
-		camOffsetY = max(0,camOffsetY-delta*5)
-	
-	
-	
-	if Engine.is_editor_hint():
-		return
 
-	
-	
+	if camOffsetY < 0: camOffsetY = min(0,camOffsetY+delta*5)
+	if camOffsetY > 0: camOffsetY = max(0,camOffsetY-delta*5)
+
+	if Engine.is_editor_hint(): return
+
 	#setSpriteDir()
 
-	if camera != null:
-		camera.fov = SETTINGS.getSetting(get_tree(),"fov")
-	
-	
-	
+	if camera != null: camera.fov = SETTINGS.getSetting(get_tree(),"fov")
+
 	if camera != null:
 		if camera.dist >= 1:
 			weaponManager.visible = false
@@ -356,43 +339,37 @@ func _physics_process(delta):
 		iFameDict[i] -= delta
 		if iFameDict[i] <= 0:
 			iFameDict.erase(i)
-	
-	
+
 	for i in $UI/HUDS.get_children():
 		if i != curHud:
 			i.visible = false
 		else:
 			i.visible = true
-	
+
 	var veloXY = Vector3(velocity.x,0,velocity.z).length()
-	
 
 	#$movement.isOnGround()
 	teleportCooldown -= delta * 1000
-	
+
 	if invinciblbeTimeout >0 :
 		invinciblbeTimeout -= delta
 		if invinciblbeTimeout <= 0:
 			invinciblbeTimeout = -1
 			invincible = false
-	
+
 	if curHud != null:
-		
 		var hpLabel = curHud.find_child("hp",true,false)
 		var armorLabel = curHud.find_child("armor",true,false)
 		var ammoLabel = curHud.find_child("ammo",true,false)
-		
 		if hpLabel != null:
-			
 			var tHp = hp
 			if tHp > 0.0 and tHp < 1.0:
 				tHp = 1.0
-			
+
 			if hpLabel.has_method("setText"):
 				hpLabel.setText(str(int(tHp)))
 			else:
 				hpLabel.text = str(int(tHp))
-		
 
 		if armorLabel != null:
 			var armorSet = str(int(armor))
@@ -404,11 +381,6 @@ func _physics_process(delta):
 			else:
 				armorLabel.text = armorSet
 
-		
-		
-		
-		
-		
 		if weaponManager.curGun != null:
 			var t = weaponManager.curGun.ammoType
 			if weaponManager.curGun.magSize < 0:
@@ -434,10 +406,9 @@ func _physics_process(delta):
 					ammoLabel.setText("")
 			else:
 				ammoLabel.text = ""
-		
-		
+
 		updateKeyUI()
-	
+
 	if is_instance_valid(curMap):
 		if !pSpawnsReady and curMap.spawnsReady:
 			var spawns = curMap.getSpawns(0)
@@ -469,10 +440,6 @@ func _physics_process(delta):
 								l = 255.0/p["light"]
 
 							weaponSprite.modulate = p["light"]/255.0
-							
-		
-		
-		
 
 	if !is_instance_valid(curMap):
 		for level in get_tree().get_nodes_in_group("level"):
@@ -490,20 +457,15 @@ func _physics_process(delta):
 				if inventory[i].has("persistant"):
 					if inventory[i]["persistant"] == false:
 						inventory.erase(i)
-						
 
-	if Engine.is_editor_hint():
-		return
+	if Engine.is_editor_hint(): return
 
+	if hp <= 0: die()
 
-	if hp <= 0:
-		die()
-
-	
 	var spr = null
-	
-	if weaponManager!=null:
-		if curHud !=null:
+
+	if weaponManager != null:
+		if curHud != null:
 			spr = weaponManager.getUIsprite()
 			#var weaponIconTexture = getChilded(curHud,"weaponIcon")
 			var weaponIconTexture = find_child("weaponIcon",true,false)
@@ -511,7 +473,6 @@ func _physics_process(delta):
 			if weaponIconTexture != null:
 				weaponIconTexture.texture = spr
 
-		
 	#interactHoldTime = max(0,interactHoldTime-delta)
 
 	if Input.is_action_just_pressed("interact"):
@@ -519,22 +480,15 @@ func _physics_process(delta):
 	else: #interactHoldTime <= 0:
 		interactPressed = false
 
-	
-		
 		#if Input.get_action_strength("forward") != 0: dir.z -= 1 * Input.get_action_strength("forward")
 		#if Input.get_action_strength("backward") != 0: dir.z += 1 * Input.get_action_strength("backward")
 		#if Input.get_action_strength("strafeRight") != 0: dir.x += 1 * Input.get_action_strength("strafeRight")
 		#if Input.get_action_strength("strafeLeft") != 0: dir.x -= 1 * Input.get_action_strength("strafeLeft")
-		
-		
-		
 
-	
-	if dir != Vector3.ZERO:
-		inputPressedThisTick = true
-	else:
-		inputPressedThisTick = false
-	
+
+	if dir != Vector3.ZERO: inputPressedThisTick = true
+	else: inputPressedThisTick = false
+
 	if processInput:
 		if Input.is_action_just_pressed("jump"): 
 			if onGround:
@@ -542,36 +496,32 @@ func _physics_process(delta):
 				dir.y = 1
 				if $AnimationPlayer.has_animation("jump"):
 					$AnimationPlayer.play("jump")
-	
-	
-	var beforePos = Vector3(global_position.x,0, global_position.z)
-	
+
+	var beforePos = Vector3(global_position.x, 0, global_position.z)
+
 	#var jumpVelo = 800
 	#var forwardSpeed = 1.5625
 	#var sideSpeed: float = 1.5625
 	#var friction: float = 0.90625
 	if camera != null:
-		var movementBasisX  = camera.get_node("h/v").global_transform.basis.x
-		var movementBasisZ  = camera.get_node("h").global_transform.basis.z
-	
+		var movementBasisX = camera.get_node("h/v").global_transform.basis.x
+		var movementBasisZ = camera.get_node("h").global_transform.basis.z
+
 		#velocity += movementBasisZ*forwardSpeed*dir.z
 
-		
 		#if dir.x ==-2 or dir.x == 2: 
 		#	velocity +=  movementBasisX*forwardSpeed*dir.x*0.5
 		#else:
 		#	velocity += movementBasisX*sideSpeed*dir.x
-	
+
 	#velocity.y += dir.y * jumpVelo *delta
-	
-	
+
 		velocity += $movement.dirToAcc(movementBasisZ,movementBasisX,dir,delta)
 	var ppos = global_transform
 	$movement.move(delta)
 	#emit_signal("physicsProc",delta,ppos)
 	$visual.tick(delta,ppos)
-	
-	
+
 	if camera != null:
 		camera.pingTransforms()
 	
@@ -592,33 +542,23 @@ func _physics_process(delta):
 			var to = $AnimationPlayer.get_animation_list()
 			$AnimationPlayer.play("idle")
 	footsteps()
-	
-	
-	
+
 	veloXY = Vector3(velocity.x,0,velocity.z).length()
 	var angleInc = (delta*veloXY)
 	#if veloXY > 0.05:
-	
-	
 
 	var ang = rad_to_deg(bobAngle)
-	
+
 	prev_time = Time.get_ticks_msec()
 	next_time = prev_time + (delta  * 1000)
-	
-	
+
 	dir = Vector3.ZERO
 	ppos = position
-	
-	
+
 
 func die():
-	
-	if dead:
-		return
-	
-	
-	
+	if dead: return
+
 	#camera.rotate_z(deg2rad(90))
 	if weaponManager != null:
 		weaponManager.bringDown()
@@ -634,6 +574,7 @@ func die():
 	emit_signal("dieSignal")
 	return
 
+
 func footsteps():
 	return
 	if velocity.length() < 0.1 and jumpSound == false:
@@ -647,8 +588,6 @@ func footsteps():
 
 	if matType == null:
 		return
-
-
 
 	if footstepDict.has(matType):
 		if position.distance_to(lastStep) < 2 and lastMat == matType:
@@ -672,9 +611,9 @@ func getFootMaterial():
 		if collider.get_parent().get_class()!= "MeshInstance3D":
 			return
 
-
 	var mesh = collider.get_parent()
 	#var mat = getMatFromPos(mesh,mesh.mesh,footCast.get_collision_point())
+
 
 func getMatFromPos(meshInstance,mesh,pos):
 	var numSurf = mesh.get_surface_count()
@@ -697,7 +636,6 @@ func getMatFromPos(meshInstance,mesh,pos):
 
 
 
-
 func getVertsOfFaceGlobal(surfData,faceIdx,meshInstance):
 	var a = surfData.get_face_vertex(faceIdx,0)
 	var b = surfData.get_face_vertex(faceIdx,1)
@@ -713,15 +651,12 @@ func getVertsOfFaceGlobal(surfData,faceIdx,meshInstance):
 	return [a,b,c]
 
 
-
 func playMatStepSound(mat):
 	pass
 
 
 func changeHeight(h):
-	
-	
-	height= max(0.2,h)
+	height= max(0.2, h)
 	eyeHeight = height * eyeHeightRatio
 	if get_node_or_null("Camera3D") != null:
 		$Camera3D.position.y = h*0.732143

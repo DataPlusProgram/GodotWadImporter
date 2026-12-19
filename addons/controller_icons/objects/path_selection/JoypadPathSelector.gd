@@ -34,18 +34,17 @@ func get_icon_path() -> String:
 			return button.icon.path
 	return ""
 
-func grab_focus() -> void:
-	pass
 
-func _input(event):
+func _input(event: InputEvent) -> void:
 	if not visible: return
-	
+
 	if event is InputEventJoypadMotion:
 		_input_motion(event)
 	elif event is InputEventJoypadButton:
 		_input_button(event)
 
-func _input_motion(event: InputEventJoypadMotion):
+
+func _input_motion(event: InputEventJoypadMotion) -> void:
 	if abs(event.axis_value) < 0.5: return
 	match event.axis:
 		JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y:
@@ -57,7 +56,8 @@ func _input_motion(event: InputEventJoypadMotion):
 		JOY_AXIS_TRIGGER_RIGHT:
 			_simulate_button_press(%RT)
 
-func _input_button(event: InputEventJoypadButton):
+
+func _input_button(event: InputEventJoypadButton) -> void:
 	if not event.pressed: return
 	match event.button_index:
 		JOY_BUTTON_A:

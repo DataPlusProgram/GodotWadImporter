@@ -1,11 +1,13 @@
 @tool
 extends Panel
 
+
 signal done
 
 @onready var n_name_filter := %NameFilter
 @onready var n_builtin_action_button := %BuiltinActionButton
 @onready var n_tree := %Tree
+
 
 class ControllerIcons_Item:
 	func _init(tree: Tree, root: TreeItem, path: String, is_default: bool):
@@ -48,6 +50,7 @@ class ControllerIcons_Item:
 var root : TreeItem
 var items : Array[ControllerIcons_Item]
 
+
 func populate(editor_interface: EditorInterface) -> void:
 	# Clear
 	n_tree.clear()
@@ -81,20 +84,23 @@ func populate(editor_interface: EditorInterface) -> void:
 
 	set_default_actions_visibility(n_builtin_action_button.button_pressed)
 
+
 func get_icon_path() -> String:
 	var item : TreeItem = n_tree.get_selected()
 	if is_instance_valid(item):
 		return item.get_text(0)
 	return ""
 
-func set_default_actions_visibility(display: bool):
+
+func set_default_actions_visibility(display: bool) -> void:
 	# UPGRADE: In Godot 4.2, for-loop variables can be
 	# statically typed:
 	# for item:ControllerIcons_Item in items:
 	for item in items:
 		item.show_default = display or not item.is_default
 
-func grab_focus() -> void:
+
+func grab_focus(hide_focus: bool = false) -> void:
 	n_name_filter.grab_focus()
 
 
@@ -106,7 +112,7 @@ func _on_tree_item_activated() -> void:
 	done.emit()
 
 
-func _on_name_filter_text_changed(new_text: String):
+func _on_name_filter_text_changed(new_text: String) -> void:
 	# UPGRADE: In Godot 4.2, for-loop variables can be
 	# statically typed:
 	# for item:ControllerIcons_Item in items:

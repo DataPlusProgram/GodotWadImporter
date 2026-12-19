@@ -103,20 +103,20 @@ enum ForceType {
 ## into consideration the controller type, and will thus use native button
 ## names (e.g. [code]A[/code] for Xbox, [code]Cross[/code] for PlayStation, etc).
 
+
 func get_tts_string() -> String:
 	if force_type:
 		return ControllerIcons.parse_path_to_tts(path, force_type - 1)
 	else:
 		return ControllerIcons.parse_path_to_tts(path)
 
-func _can_be_shown():
+
+func _can_be_shown() -> bool:
 	match show_mode:
-		1:
-			return ControllerIcons._last_input_type == ControllerIcons.InputType.KEYBOARD_MOUSE
-		2:
-			return ControllerIcons._last_input_type == ControllerIcons.InputType.CONTROLLER
-		0, _:
-			return true
+		1: return ControllerIcons._last_input_type == ControllerIcons.InputType.KEYBOARD_MOUSE
+		2: return ControllerIcons._last_input_type == ControllerIcons.InputType.CONTROLLER
+		0, _: return true
+
 
 var _textures : Array[Texture2D]:
 	set(__textures):
@@ -152,16 +152,18 @@ var _font : Font
 var _label_settings : LabelSettings
 var _text_size : Vector2
 
-func _on_label_settings_changed():
+
+func _on_label_settings_changed() -> void:
 	_font = ThemeDB.fallback_font if not _label_settings.font else _label_settings.font
 	_text_size = _font.get_string_size("+", HORIZONTAL_ALIGNMENT_LEFT, -1, _label_settings.font_size)
 	_reload_resource()
 
-func _reload_resource():
+
+func _reload_resource() -> void:
 	_dirty = true
 	emit_changed()
 
-func _load_texture_path_impl():
+func _load_texture_path_impl() -> void:
 	var textures : Array[Texture2D] = []
 	if ControllerIcons.is_node_ready() and _can_be_shown():
 		var input_type = ControllerIcons._last_input_type if force_type == ForceType.NONE else force_type - 1
@@ -174,7 +176,8 @@ func _load_texture_path_impl():
 	_textures = textures
 	_reload_resource()
 
-func _load_texture_path():
+
+func _load_texture_path() -> void:
 	# Ensure loading only occurs on the main thread
 	if OS.get_thread_caller_id() != OS.get_main_thread_id():
 		# In Godot 4.3, call_deferred no longer makes this function
@@ -184,11 +187,14 @@ func _load_texture_path():
 	else:
 		_load_texture_path_impl()
 
-func _init():
+
+func _init() -> void:
 	ControllerIcons.input_type_changed.connect(_on_input_type_changed)
 
-func _on_input_type_changed(input_type: int, controller: int):
+
+func _on_input_type_changed(input_type: int, controller: int) -> void:
 	_load_texture_path()
+
 
 #region "Draw functions"
 const _NULL_SIZE := 2
@@ -207,6 +213,7 @@ func _get_width() -> int:
 		return ret if ret > 0 else _NULL_SIZE
 	return _NULL_SIZE
 
+
 func _get_height() -> int:
 	if _can_be_shown():
 		var ret := _textures.reduce(func(accum: int, texture: Texture2D):
@@ -221,10 +228,12 @@ func _get_height() -> int:
 		return ret if ret > 0 else _NULL_SIZE
 	return _NULL_SIZE
 
+
 func _has_alpha() -> bool:
 	return _textures.any(func(texture: Texture2D):
 		return texture.has_alpha()
 	)
+
 
 func _is_pixel_opaque(x, y) -> bool:
 	# TODO: Not exposed to GDScript; however, since this seems to be used for editor stuff, it's
@@ -232,7 +241,8 @@ func _is_pixel_opaque(x, y) -> bool:
 	# stops working.
 	return true
 
-func _draw(to_canvas_item: RID, pos: Vector2, modulate: Color, transpose: bool):
+
+func _draw(to_canvas_item: RID, pos: Vector2, modulate: Color, transpose: bool) -> void:
 	var position := pos
 
 	for i in range(_textures.size()):
@@ -251,7 +261,8 @@ func _draw(to_canvas_item: RID, pos: Vector2, modulate: Color, transpose: bool):
 		tex.draw(to_canvas_item, position, modulate, transpose)
 		position.x += tex.get_width()
 
-func _draw_rect(to_canvas_item: RID, rect: Rect2, tile: bool, modulate: Color, transpose: bool):
+
+func _draw_rect(to_canvas_item: RID, rect: Rect2, tile: bool, modulate: Color, transpose: bool) -> void:
 	var position := rect.position
 	var width_ratio := rect.size.x / _get_width()
 	var height_ratio := rect.size.y / _get_height()
@@ -273,7 +284,8 @@ func _draw_rect(to_canvas_item: RID, rect: Rect2, tile: bool, modulate: Color, t
 		tex.draw_rect(to_canvas_item, Rect2(position, size), tile, modulate, transpose)
 		position.x += size.x
 
-func _draw_rect_region(to_canvas_item: RID, rect: Rect2, src_rect: Rect2, modulate: Color, transpose: bool, clip_uv: bool):
+
+func _draw_rect_region(to_canvas_item: RID, rect: Rect2, src_rect: Rect2, modulate: Color, transpose: bool, clip_uv: bool) -> void:
 	var position := rect.position
 	var width_ratio := rect.size.x / _get_width()
 	var height_ratio := rect.size.y / _get_height()
@@ -304,7 +316,8 @@ func _draw_rect_region(to_canvas_item: RID, rect: Rect2, src_rect: Rect2, modula
 		tex.draw_rect_region(to_canvas_item, Rect2(position, size), tex_src_rect, modulate, transpose, clip_uv)
 		position.x += size.x
 
-func _draw_text(to_canvas_item: RID, font_position: Vector2, text: String):
+
+func _draw_text(to_canvas_item: RID, font_position: Vector2, text: String) -> void:
 	font_position.y += _font.get_ascent(_label_settings.font_size)
 	
 	if _label_settings.shadow_color.a > 0:
@@ -315,9 +328,11 @@ func _draw_text(to_canvas_item: RID, font_position: Vector2, text: String):
 			_font.draw_string_outline(to_canvas_item, font_position, text, HORIZONTAL_ALIGNMENT_LEFT, -1, _label_settings.font_size, _label_settings.outline_size, _label_settings.outline_color)
 	_font.draw_string(to_canvas_item, font_position, text, HORIZONTAL_ALIGNMENT_CENTER, -1, _label_settings.font_size, _label_settings.font_color)
 
+
 var _helper_viewport : Viewport
 var _is_stitching_texture : bool = false
-func _stitch_texture():
+
+func _stitch_texture() -> void:
 	if _textures.is_empty():
 		return
 
@@ -373,20 +388,22 @@ func _stitch_texture():
 	_texture_3d = ImageTexture.create_from_image(img)
 	emit_changed()
 
+
 # This is necessary for 3D sprites, as the texture is assigned to a material, and not drawn directly.
 # For multi prompts, we need to generate a texture
 var _dirty := true
 var _texture_3d : Texture
-func _get_rid():
+
+func _get_rid() -> RID:
 	if _dirty:
 		if not _is_stitching_texture:
 			# FIXME: Function may await, but because this is an internal engine call, we can't do anything about it.
 			# This results in a one-frame white texture being displayed, which is not ideal. Investigate later.
 			_stitch_texture()
 			if _is_stitching_texture:
-				return 0
+				return RID()
 		else:
-			return 0
-	return _texture_3d.get_rid() if not _textures.is_empty() else 0
+			return RID()
+	return _texture_3d.get_rid() if not _textures.is_empty() else RID()
 
 #endregion

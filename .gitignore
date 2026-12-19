@@ -1,7 +1,11 @@
 # Godot-specific ignores
 export.cfg
 export_presets.cfg
-.godot
+.godot/
+.import/
+*import
+*.png.import
+*.tmp
 game_imports
 .mono/
 /Wads
@@ -26,5 +30,6 @@ history.txt
 history.cfg
 *.autosave*
 *.pk3
+*.uid
 
 !addons/

@@ -62,44 +62,32 @@ var stateChanged = true
 @onready var curfirstShotAccuracy = firstShotAccuracy
 @onready var curFirstShotCooldown =  0
 
-func _get_configuration_warnings():
-	
+
+func _get_configuration_warnings() -> PackedStringArray:
 	if !has_node("AnimationPlayer"):
-		return "Child AnimationPlayer Node required"
-
-	return ''
-
+		return ["Child AnimationPlayer Node required"]
+	return [""]
 
 var ticksPerShot
 var audioCountdown = null
 
-
 var audioSplitPoint
 @onready var initialY = position.y
 
-func _ready():
-	
+func _ready() -> void:
+	if Engine.is_editor_hint(): return
 
-	
-	
-	if Engine.is_editor_hint():
-		return
-	
-	
 	stateData = load(stateResPath).getRowsAsArray()
-	
+
 	var t = Engine.physics_ticks_per_second
 	var tickDur = 1.0/Engine.physics_ticks_per_second
-	
 	curSpread = initialSpread
 
 	anims = get_node("AnimationPlayer")
-	
 	#anims.play("idle")
 	if !InputMap.has_action("shoot"): InputMap.add_action("shoot")
 	if !InputMap.has_action("reload"): InputMap.add_action("reload")
 
-	
 	if get_node("../../") != null:
 		if get_node("../../").has_node("shootCast"):#if the parent node has a shoot cast we will defer to that
 			cast = $"../../shootCast"
@@ -112,22 +100,14 @@ func _ready():
 		#cast.add_exception($"../../../../")
 
 	isReady = true
-	
-	
 
 
-func _physics_process(delta):
+func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint(): return
-	
-	
-	
-	if curState == 0:
-		isFiring = false
-	else:
-		isFiring = true
-		
-	
-	
+
+	if curState == 0: isFiring = false
+	else: isFiring = true
+
 	if anims.current_animation == bringdownAnim:
 		$muzzleFlash.visible = false
 	
@@ -136,37 +116,33 @@ func _physics_process(delta):
 		if "processInput" in shooter:
 			if shooter.processInput == false:
 				return
-	
+
 	curStateWait -= delta
 
 	#if $muzzleFlash.visible:
 	#	$muzzleFlash.modulate = $AnimatedSprite3D.modulate
-	
-	
+
 	if Input.is_action_pressed("shoot"):
 		if anims.current_animation != bringdownAnim and anims.current_animation != bringupAnim:
 			if (getCurAmmo() >0 or magSize <0) and curState == 0:
 				changeState(shootStateID,delta)
-			
-	
+
 	#print(curState)
-	
+
 	while curStateWait <= 0.003 and curState != -1:
 		changeState(getNextState(),delta)
-	
 
 
 func getNextState() -> int:
 	return stateData[curState]["Next"]
-	
-func hit(collider,point = null):
+
+
+func hit(collider, point = null):
 	if collider == shooter:
 		return
 	
 	if collider.has_method("takeDamage"):
-		
 		var dict = {"amt":damage,"source":shooter}
-		
 		if point == null:
 			dict["position"] = cast.get_collision_point()
 			#collider.takeDamage({"amt":damage,"source":shooter,"position":cast.get_collision_point()})
@@ -337,15 +313,11 @@ func shootBullets():
 			#if spread is zero for both it will be (0,0,1)
 			shootVector = Vector3(c*radiusX*cos(angle),c*radiusY*sin(angle),1)
 			shootVector.normalized()
-			
-	
 
-		
 		shootVector *= -absRange
 		cast.target_position = shootVector
 		var p = null
-		
-		
+
 		if projectile == "":#shoot bullet
 			if get_node_or_null("Area3D") == null:
 				cast.force_raycast_update()
@@ -353,10 +325,9 @@ func shootBullets():
 				
 				if collider != null:
 					hit(collider)
-					
-		
+
 		else:
-			p = ENTG.spawn(get_tree(),projectile,shooter.global_transform.origin,WADG.transformToRotDegrees(shooter.global_transform),"Doom")
+			p  = ENTG.spawn(get_tree(),projectile,shooter.global_transform.origin,WADG.transformToRotDegrees(shooter.global_transform),"Doom")
 			
 		if p != null:
 			p.shooter = shooter
@@ -367,43 +338,43 @@ func shootBullets():
 			p.transform = $"../".global_transform
 			p.transform.origin -= p.transform.basis.z
 
-		
 	curSpread.x = min(curSpread.x+spreadPerShot.x,maxSpread.x)
 	curSpread.y = min(curSpread.y+spreadPerShot.y,maxSpread.y)
 	curfirstShotAccuracy = max(curfirstShotAccuracy-1,0)
-	
-	
-	
+
+
 func createDecal(pos,obj,normal):
 	var spr = Sprite3D.new()
 	spr.texture = bulletImpactTexture
 	spr.add_to_group("decals")
 	obj.add_child(spr)
-	
+
 	spr.global_transform.origin = pos
-	spr.position+= normal*0.001
-	
-	var orthogonal
-	
+	spr.position += normal * 0.001
+
+	var orthogonal := Vector3.ZERO
+
 	if    normal == Vector3.UP   : orthogonal =  Vector3.RIGHT
 	elif  normal == Vector3.DOWN : orthogonal =  Vector3.RIGHT
 	else: orthogonal = Vector3.DOWN
-	
+
 	spr.look_at(pos + normal, orthogonal)
-	
+
 	if spr.has_method("reset_physics_interpolation"):
 		spr.reset_physics_interpolation()
 
 
-
-func playReload(delta):
+func playReload(delta: float) -> void:
 	soundPlayer.playReload()
 
-func playExtraSound1(delta):
+
+func playExtraSound1(delta: float) -> void:
 	soundPlayer.playExtraSound1()
-	
-func playExtraSound2(delta):
+
+
+func playExtraSound2(delta: float) -> void:
 	soundPlayer.playExtraSound2()
+
 
 func spawnPuff(pos : Vector3 = Vector3.ZERO):
 	wallHitSprite.one_shot = true
@@ -420,6 +391,3 @@ func spawnPuff(pos : Vector3 = Vector3.ZERO):
 	spr.add_child(timer)
 
 	$"/root".add_child(spr)
-	
-
-	

@@ -148,7 +148,6 @@ func _ready():
 	if flying:
 		$movement.gravity = 0
 	
-	spawnEntityOverlaps()
 	if has_meta("ambush"):
 		ambush = get_meta("ambush")
 	 
@@ -1554,18 +1553,7 @@ func stateSetter(nextState):
 	
 	curState = nextState
 
-func spawnEntityOverlaps():
-	var col = KinematicCollision3D.new()
-	var b = test_move(global_transform,Vector3(0,0.001,0),col)
-	
-	if col == null:
-		return
-	
-	for i in col.get_collision_count():
-		var collider = col.get_collider(i)
-		if collider is CharacterBody3D:
-			add_collision_exception_with(collider)
-			collider.add_collision_exception_with(self)
+
 	
 
 func delete():

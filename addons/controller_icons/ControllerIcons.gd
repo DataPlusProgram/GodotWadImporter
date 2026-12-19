@@ -1,6 +1,7 @@
 @tool
 extends Node
 
+
 signal input_type_changed(input_type: InputType, controller: int)
 
 enum InputType {
@@ -27,13 +28,14 @@ var _base_extension := "png"
 
 var forceControllerId = 0
 
+var inputTypeChangeLockout = false
+var badResources = []
+
 # Custom mouse velocity calculation, because Godot
 # doesn't implement it on some OSes apparently
 const _MOUSE_VELOCITY_DELTA := 0.1
 var _t : float
 var _mouse_velocity : int
-
-var Mapper = preload("res://addons/controller_icons/Mapper.gd").new()
 
 # Default actions will be the builtin editor actions when
 # the script is at editor ("tool") level. To pickup more
@@ -77,27 +79,32 @@ var _builtin_keys := [
 	"input/ui_up",
 ]
 
-func _set_last_input_type(__last_input_type, __last_controller):
+@onready var Mapper := ControllerMapper.new()
+
+
+func _set_last_input_type(__last_input_type, __last_controller) -> void:
 	_last_input_type = __last_input_type
 	_last_controller = __last_controller
-	
-	
+
 	if forceControllerId != -1:
 		_last_controller = forceControllerId
-	
+
 	if !inputTypeChangeLockout:
 		inputTypeChangeLockout = true
 		emit_signal("input_type_changed", _last_input_type, _last_controller)
 
-func _enter_tree():
+
+func _enter_tree() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if Engine.is_editor_hint():
 		_parse_input_actions()
 
-func _exit_tree():
+
+func _exit_tree() -> void:
 	Mapper.queue_free()
 
-func _parse_input_actions():
+
+func _parse_input_actions() -> void:
 	_custom_input_actions.clear()
 
 	for key in _builtin_keys:
@@ -118,7 +125,8 @@ func _parse_input_actions():
 			var data : Dictionary = proj_file.get_value("input", input_action)
 			_add_custom_input_action(input_action, data)
 
-func _ready():
+
+func _ready() -> void:
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 	_settings = load("res://addons/controller_icons/settings.tres")
 	if not _settings:
@@ -135,7 +143,8 @@ func _ready():
 	else:
 		_set_last_input_type(InputType.CONTROLLER, Input.get_connected_joypads().front())
 
-func _on_joy_connection_changed(device, connected):
+
+func _on_joy_connection_changed(device, connected) -> void:
 	if connected:
 		_set_last_input_type(InputType.CONTROLLER, device)
 	else:
@@ -144,7 +153,8 @@ func _on_joy_connection_changed(device, connected):
 		else:
 			_set_last_input_type(InputType.CONTROLLER, Input.get_connected_joypads().front())
 
-func _input(event: InputEvent):
+
+func _input(event: InputEvent) -> void:
 	var input_type = _last_input_type
 	var controller = _last_controller
 	match event.get_class():
@@ -163,7 +173,8 @@ func _input(event: InputEvent):
 	if input_type != _last_input_type or controller != _last_controller:
 		_set_last_input_type(input_type, controller)
 
-func _test_mouse_velocity(relative_vec: Vector2):
+
+func _test_mouse_velocity(relative_vec: Vector2) -> float:
 	if _t > _MOUSE_VELOCITY_DELTA:
 		_t = 0
 		_mouse_velocity = 0
@@ -175,6 +186,7 @@ func _test_mouse_velocity(relative_vec: Vector2):
 	# is sacrificed in favor of speed.
 	_mouse_velocity += abs(relative_vec.x) + abs(relative_vec.y)
 	return _mouse_velocity / _MOUSE_VELOCITY_DELTA > _settings.mouse_min_movement
+
 
 func _process(delta: float) -> void:
 	_t += delta
@@ -188,14 +200,17 @@ func _process(delta: float) -> void:
 		_cached_callables.clear()
 		_cached_callables_lock.unlock()
 
+
 func _add_custom_input_action(input_action: String, data: Dictionary):
 	_custom_input_actions[input_action] = data["events"]
 
-var inputTypeChangeLockout = false
+
+
 
 
 func _physics_process(delta: float) -> void:
 	inputTypeChangeLockout = false
+
 
 func refresh():
 	# All it takes is to signal icons to refresh paths
@@ -214,6 +229,7 @@ func parse_path(path: String, input_type = _last_input_type, last_controller = _
 		return _cached_icons[root_path]
 	return null
 
+
 func parse_event_modifiers(event: InputEvent) -> Array[Texture]:
 	if not event or not event is InputEventWithModifiers:
 		return []
@@ -222,10 +238,8 @@ func parse_event_modifiers(event: InputEvent) -> Array[Texture]:
 	var modifiers : Array[String] = []
 	if event.command_or_control_autoremap:
 		match OS.get_name():
-			"macOS":
-				modifiers.push_back("key/command")
-			_:
-				modifiers.push_back("key/ctrl")
+			"macOS": modifiers.push_back("key/command")
+			_: modifiers.push_back("key/ctrl")
 	if event.ctrl_pressed and not event.command_or_control_autoremap:
 		modifiers.push_back("key/ctrl")
 	if event.shift_pressed:
@@ -234,10 +248,8 @@ func parse_event_modifiers(event: InputEvent) -> Array[Texture]:
 		modifiers.push_back("key/alt")
 	if event.meta_pressed and not event.command_or_control_autoremap:
 		match OS.get_name():
-			"macOS":
-				modifiers.push_back("key/command")
-			_:
-				modifiers.push_back("key/win")
+			"macOS": modifiers.push_back("key/command")
+			_: modifiers.push_back("key/win")
 
 	for modifier in modifiers:
 		for icon_path in _expand_path(modifier, InputType.KEYBOARD_MOUSE, -1):
@@ -246,11 +258,13 @@ func parse_event_modifiers(event: InputEvent) -> Array[Texture]:
 
 	return icons
 
+
 func parse_path_to_tts(path: String, input_type: int = _last_input_type, controller: int = _last_controller) -> String:
 	if input_type == null:
 		return ""
 	var tts = _convert_path_to_asset_file(path, input_type, controller)
 	return _convert_asset_file_to_tts(tts.get_basename().get_file())
+
 
 func parse_event(event: InputEvent) -> Texture:
 	var path = _convert_event_to_path(event)
@@ -270,6 +284,7 @@ func parse_event(event: InputEvent) -> Texture:
 		return _cached_icons[base_path]
 	return null
 
+
 func get_path_type(path: String) -> PathType:
 	if _custom_input_actions.has(path) or InputMap.has_action(path):
 		return PathType.INPUT_ACTION
@@ -277,6 +292,7 @@ func get_path_type(path: String) -> PathType:
 		return PathType.JOYPAD_PATH
 	else:
 		return PathType.SPECIFIC_PATH
+
 
 func get_matching_event(path: String, input_type: InputType = _last_input_type, controller: int = _last_controller) -> InputEvent:
 	var events : Array
@@ -302,6 +318,7 @@ func get_matching_event(path: String, input_type: InputType = _last_input_type, 
 
 	return fallback
 
+
 func _expand_path(path: String, input_type: int, controller: int) -> Array:
 	var paths := []
 	var base_paths := [
@@ -316,6 +333,7 @@ func _expand_path(path: String, input_type: int, controller: int) -> Array:
 		paths.push_back(base_path + "." + _base_extension)
 	return paths
 
+
 func _convert_path_to_asset_file(path: String, input_type: int, controller: int) -> String:
 	match get_path_type(path):
 		PathType.INPUT_ACTION:
@@ -328,62 +346,37 @@ func _convert_path_to_asset_file(path: String, input_type: int, controller: int)
 		PathType.SPECIFIC_PATH, _:
 			return path
 
+
 func _convert_asset_file_to_tts(path: String) -> String:
 	match path:
-		"shift_alt":
-			return "shift"
-		"esc":
-			return "escape"
-		"backspace_alt":
-			return "backspace"
-		"enter_alt":
-			return "enter"
-		"enter_tall":
-			return "keypad enter"
-		"arrow_left":
-			return "left arrow"
-		"arrow_right":
-			return "right arrow"
-		"del":
-			return "delete"
-		"arrow_up":
-			return "up arrow"
-		"arrow_down":
-			return "down arrow"
-		"shift_alt":
-			return "shift"
-		"ctrl":
-			return "control"
-		"kp_add":
-			return "keypad plus"
-		"mark_left":
-			return "left mark"
-		"mark_right":
-			return "right mark"
-		"bracket_left":
-			return "left bracket"
-		"bracket_right":
-			return "right bracket"
-		"tilda":
-			return "tilde"
-		"lb":
-			return "left bumper"
-		"rb":
-			return "right bumper"
-		"lt":
-			return "left trigger"
-		"rt":
-			return "right trigger"
-		"l_stick_click":
-			return "left stick click"
-		"r_stick_click":
-			return "right stick click"
-		"l_stick":
-			return "left stick"
-		"r_stick":
-			return "right stick"
-		_:
-			return path
+		"shift_alt": return "shift"
+		"esc": return "escape"
+		"backspace_alt": return "backspace"
+		"enter_alt": return "enter"
+		"enter_tall": return "keypad enter"
+		"arrow_left": return "left arrow"
+		"arrow_right": return "right arrow"
+		"del": return "delete"
+		"arrow_up": return "up arrow"
+		"arrow_down": return "down arrow"
+		"shift_alt": return "shift"
+		"ctrl": return "control"
+		"kp_add": return "keypad plus"
+		"mark_left": return "left mark"
+		"mark_right": return "right mark"
+		"bracket_left": return "left bracket"
+		"bracket_right": return "right bracket"
+		"tilda": return "tilde"
+		"lb": return "left bumper"
+		"rb": return "right bumper"
+		"lt": return "left trigger"
+		"rt": return "right trigger"
+		"l_stick_click": return "left stick click"
+		"r_stick_click": return "right stick click"
+		"l_stick": return "left stick"
+		"r_stick": return "right stick"
+		_: return path
+
 
 func _convert_event_to_path(event: InputEvent):
 	if event is InputEventKey:
@@ -398,274 +391,150 @@ func _convert_event_to_path(event: InputEvent):
 	elif event is InputEventJoypadMotion:
 		return _convert_joypad_motion_to_path(event.axis, event.device,event.axis_value)
 
-func _convert_key_to_path(scancode: int):
+
+func _convert_key_to_path(scancode: int) -> String:
 	match scancode:
-		KEY_ESCAPE:
-			return "key/esc"
-		KEY_TAB:
-			return "key/tab"
-		KEY_BACKSPACE:
-			return "key/backspace_alt"
-		KEY_ENTER:
-			return "key/enter_alt"
-		KEY_KP_ENTER:
-			return "key/enter_tall"
-		KEY_INSERT:
-			return "key/insert"
-		KEY_DELETE:
-			return "key/del"
-		KEY_PRINT:
-			return "key/print_screen"
-		KEY_HOME:
-			return "key/home"
-		KEY_END:
-			return "key/end"
-		KEY_LEFT:
-			return "key/arrow_left"
-		KEY_UP:
-			return "key/arrow_up"
-		KEY_RIGHT:
-			return "key/arrow_right"
-		KEY_DOWN:
-			return "key/arrow_down"
-		KEY_PAGEUP:
-			return "key/page_up"
-		KEY_PAGEDOWN:
-			return "key/page_down"
-		KEY_SHIFT:
-			return "key/shift_alt"
-		KEY_CTRL:
-			return "key/ctrl"
+		KEY_ESCAPE: return "key/esc"
+		KEY_TAB: return "key/tab"
+		KEY_BACKSPACE: return "key/backspace_alt"
+		KEY_ENTER: return "key/enter_alt"
+		KEY_KP_ENTER: return "key/enter_tall"
+		KEY_INSERT: return "key/insert"
+		KEY_DELETE: return "key/del"
+		KEY_PRINT: return "key/print_screen"
+		KEY_HOME: return "key/home"
+		KEY_END: return "key/end"
+		KEY_LEFT: return "key/arrow_left"
+		KEY_UP: return "key/arrow_up"
+		KEY_RIGHT: return "key/arrow_right"
+		KEY_DOWN: return "key/arrow_down"
+		KEY_PAGEUP: return "key/page_up"
+		KEY_PAGEDOWN: return "key/page_down"
+		KEY_SHIFT: return "key/shift_alt"
+		KEY_CTRL: return "key/ctrl"
 		KEY_META:
 			match OS.get_name():
-				"macOS":
-					return "key/command"
-				_:
-					return "key/meta"
-		KEY_ALT:
-			return "key/alt"
-		KEY_CAPSLOCK:
-			return "key/caps_lock"
-		KEY_NUMLOCK:
-			return "key/num_lock"
-		KEY_F1:
-			return "key/f1"
-		KEY_F2:
-			return "key/f2"
-		KEY_F3:
-			return "key/f3"
-		KEY_F4:
-			return "key/f4"
-		KEY_F5:
-			return "key/f5"
-		KEY_F6:
-			return "key/f6"
-		KEY_F7:
-			return "key/f7"
-		KEY_F8:
-			return "key/f8"
-		KEY_F9:
-			return "key/f9"
-		KEY_F10:
-			return "key/f10"
-		KEY_F11:
-			return "key/f11"
-		KEY_F12:
-			return "key/f12"
-		KEY_KP_MULTIPLY, KEY_ASTERISK:
-			return "key/asterisk"
-		KEY_KP_SUBTRACT, KEY_MINUS:
-			return "key/minus"
-		KEY_KP_ADD:
-			return "key/plus_tall"
-		KEY_KP_0:
-			return "key/0"
-		KEY_KP_1:
-			return "key/1"
-		KEY_KP_2:
-			return "key/2"
-		KEY_KP_3:
-			return "key/3"
-		KEY_KP_4:
-			return "key/4"
-		KEY_KP_5:
-			return "key/5"
-		KEY_KP_6:
-			return "key/6"
-		KEY_KP_7:
-			return "key/7"
-		KEY_KP_8:
-			return "key/8"
-		KEY_KP_9:
-			return "key/9"
-		KEY_UNKNOWN:
-			return ""
-		KEY_SPACE:
-			return "key/space"
-		KEY_QUOTEDBL:
-			return "key/quote"
-		KEY_PLUS:
-			return "key/plus"
-		KEY_0:
-			return "key/0"
-		KEY_1:
-			return "key/1"
-		KEY_2:
-			return "key/2"
-		KEY_3:
-			return "key/3"
-		KEY_4:
-			return "key/4"
-		KEY_5:
-			return "key/5"
-		KEY_6:
-			return "key/6"
-		KEY_7:
-			return "key/7"
-		KEY_8:
-			return "key/8"
-		KEY_9:
-			return "key/9"
-		KEY_SEMICOLON:
-			return "key/semicolon"
-		KEY_LESS:
-			return "key/mark_left"
-		KEY_GREATER:
-			return "key/mark_right"
-		KEY_QUESTION:
-			return "key/question"
-		KEY_A:
-			return "key/a"
-		KEY_B:
-			return "key/b"
-		KEY_C:
-			return "key/c"
-		KEY_D:
-			return "key/d"
-		KEY_E:
-			return "key/e"
-		KEY_F:
-			return "key/f"
-		KEY_G:
-			return "key/g"
-		KEY_H:
-			return "key/h"
-		KEY_I:
-			return "key/i"
-		KEY_J:
-			return "key/j"
-		KEY_K:
-			return "key/k"
-		KEY_L:
-			return "key/l"
-		KEY_M:
-			return "key/m"
-		KEY_N:
-			return "key/n"
-		KEY_O:
-			return "key/o"
-		KEY_P:
-			return "key/p"
-		KEY_Q:
-			return "key/q"
-		KEY_R:
-			return "key/r"
-		KEY_S:
-			return "key/s"
-		KEY_T:
-			return "key/t"
-		KEY_U:
-			return "key/u"
-		KEY_V:
-			return "key/v"
-		KEY_W:
-			return "key/w"
-		KEY_X:
-			return "key/x"
-		KEY_Y:
-			return "key/y"
-		KEY_Z:
-			return "key/z"
-		KEY_BRACKETLEFT:
-			return "key/bracket_left"
-		KEY_BACKSLASH:
-			return "key/slash"
-		KEY_SLASH:
-			return "key/forward_slash"
-		KEY_BRACKETRIGHT:
-			return "key/bracket_right"
-		KEY_ASCIITILDE:
-			return "key/tilda"
-		KEY_QUOTELEFT:
-			return "key/backtick"
-		KEY_APOSTROPHE:
-			return "key/apostrophe"
-		KEY_COMMA:
-			return "key/comma"
-		KEY_EQUAL:
-			return "key/equals"
-		KEY_PERIOD, KEY_KP_PERIOD:
-			return "key/period"
-		_:
-			return ""
+				"macOS": return "key/command"
+				_: return "key/meta"
+		KEY_ALT: return "key/alt"
+		KEY_CAPSLOCK: return "key/caps_lock"
+		KEY_NUMLOCK: return "key/num_lock"
+		KEY_F1: return "key/f1"
+		KEY_F2: return "key/f2"
+		KEY_F3: return "key/f3"
+		KEY_F4: return "key/f4"
+		KEY_F5: return "key/f5"
+		KEY_F6: return "key/f6"
+		KEY_F7: return "key/f7"
+		KEY_F8: return "key/f8"
+		KEY_F9: return "key/f9"
+		KEY_F10: return "key/f10"
+		KEY_F11: return "key/f11"
+		KEY_F12: return "key/f12"
+		KEY_KP_MULTIPLY, KEY_ASTERISK: return "key/asterisk"
+		KEY_KP_SUBTRACT, KEY_MINUS: return "key/minus"
+		KEY_KP_ADD: return "key/plus_tall"
+		KEY_KP_0: return "key/0"
+		KEY_KP_1: return "key/1"
+		KEY_KP_2: return "key/2"
+		KEY_KP_3: return "key/3"
+		KEY_KP_4: return "key/4"
+		KEY_KP_5: return "key/5"
+		KEY_KP_6: return "key/6"
+		KEY_KP_7: return "key/7"
+		KEY_KP_8: return "key/8"
+		KEY_KP_9: return "key/9"
+		KEY_UNKNOWN: return ""
+		KEY_SPACE: return "key/space"
+		KEY_QUOTEDBL: return "key/quote"
+		KEY_PLUS: return "key/plus"
+		KEY_0: return "key/0"
+		KEY_1: return "key/1"
+		KEY_2: return "key/2"
+		KEY_3: return "key/3"
+		KEY_4: return "key/4"
+		KEY_5: return "key/5"
+		KEY_6: return "key/6"
+		KEY_7: return "key/7"
+		KEY_8: return "key/8"
+		KEY_9: return "key/9"
+		KEY_SEMICOLON: return "key/semicolon"
+		KEY_LESS: return "key/mark_left"
+		KEY_GREATER: return "key/mark_right"
+		KEY_QUESTION: return "key/question"
+		KEY_A: return "key/a"
+		KEY_B: return "key/b"
+		KEY_C: return "key/c"
+		KEY_D: return "key/d"
+		KEY_E: return "key/e"
+		KEY_F: return "key/f"
+		KEY_G: return "key/g"
+		KEY_H: return "key/h"
+		KEY_I: return "key/i"
+		KEY_J: return "key/j"
+		KEY_K: return "key/k"
+		KEY_L: return "key/l"
+		KEY_M: return "key/m"
+		KEY_N: return "key/n"
+		KEY_O: return "key/o"
+		KEY_P: return "key/p"
+		KEY_Q: return "key/q"
+		KEY_R: return "key/r"
+		KEY_S: return "key/s"
+		KEY_T: return "key/t"
+		KEY_U: return "key/u"
+		KEY_V: return "key/v"
+		KEY_W: return "key/w"
+		KEY_X: return "key/x"
+		KEY_Y: return "key/y"
+		KEY_Z: return "key/z"
+		KEY_BRACKETLEFT: return "key/bracket_left"
+		KEY_BACKSLASH: return "key/slash"
+		KEY_SLASH: return "key/forward_slash"
+		KEY_BRACKETRIGHT: return "key/bracket_right"
+		KEY_ASCIITILDE: return "key/tilda"
+		KEY_QUOTELEFT: return "key/backtick"
+		KEY_APOSTROPHE: return "key/apostrophe"
+		KEY_COMMA: return "key/comma"
+		KEY_EQUAL: return "key/equals"
+		KEY_PERIOD, KEY_KP_PERIOD: return "key/period"
+		_: return ""
 
 func _convert_mouse_button_to_path(button_index: int):
 	match button_index:
-		MOUSE_BUTTON_LEFT:
-			return "mouse/left"
-		MOUSE_BUTTON_RIGHT:
-			return "mouse/right"
-		MOUSE_BUTTON_MIDDLE:
-			return "mouse/middle"
-		MOUSE_BUTTON_WHEEL_UP:
-			return "mouse/wheelUp"
-		MOUSE_BUTTON_WHEEL_DOWN:
-			return "mouse/wheelDown"
-		_:
-			return "mouse/sample"
+		MOUSE_BUTTON_LEFT: return "mouse/left"
+		MOUSE_BUTTON_RIGHT: return "mouse/right"
+		MOUSE_BUTTON_MIDDLE: return "mouse/middle"
+		MOUSE_BUTTON_WHEEL_UP: return "mouse/wheelUp"
+		MOUSE_BUTTON_WHEEL_DOWN: return "mouse/wheelDown"
+		_: return "mouse/sample"
 
-func _convert_joypad_button_to_path(button_index: int, controller: int):
-	var path
+func _convert_joypad_button_to_path(button_index: int, controller: int) -> String:
+	var path : String = ""
 	match button_index:
-		JOY_BUTTON_A:
-			path = "joypad/a"
-		JOY_BUTTON_B:
-			path = "joypad/b"
-		JOY_BUTTON_X:
-			path = "joypad/x"
-		JOY_BUTTON_Y:
-			path = "joypad/y"
-		JOY_BUTTON_LEFT_SHOULDER:
-			path = "joypad/lb"
-		JOY_BUTTON_RIGHT_SHOULDER:
-			path = "joypad/rb"
-		JOY_BUTTON_LEFT_STICK:
-			path = "joypad/l_stick_click"
-		JOY_BUTTON_RIGHT_STICK:
-			path = "joypad/r_stick_click"
-		JOY_BUTTON_BACK:
-			path = "joypad/select"
-		JOY_BUTTON_START:
-			path = "joypad/start"
-		JOY_BUTTON_DPAD_UP:
-			path = "joypad/dpad_up"
-		JOY_BUTTON_DPAD_DOWN:
-			path = "joypad/dpad_down"
-		JOY_BUTTON_DPAD_LEFT:
-			path = "joypad/dpad_left"
-		JOY_BUTTON_DPAD_RIGHT:
-			path = "joypad/dpad_right"
-		JOY_BUTTON_GUIDE:
-			path = "joypad/home"
-		JOY_BUTTON_MISC1:
-			path = "joypad/share"
-		_:
-			return ""
+		JOY_BUTTON_A: path = "joypad/a"
+		JOY_BUTTON_B: path = "joypad/b"
+		JOY_BUTTON_X: path = "joypad/x"
+		JOY_BUTTON_Y: path = "joypad/y"
+		JOY_BUTTON_LEFT_SHOULDER: path = "joypad/lb"
+		JOY_BUTTON_RIGHT_SHOULDER: path = "joypad/rb"
+		JOY_BUTTON_LEFT_STICK: path = "joypad/l_stick_click"
+		JOY_BUTTON_RIGHT_STICK: path = "joypad/r_stick_click"
+		JOY_BUTTON_BACK: path = "joypad/select"
+		JOY_BUTTON_START: path = "joypad/start"
+		JOY_BUTTON_DPAD_UP: path = "joypad/dpad_up"
+		JOY_BUTTON_DPAD_DOWN: path = "joypad/dpad_down"
+		JOY_BUTTON_DPAD_LEFT: path = "joypad/dpad_left"
+		JOY_BUTTON_DPAD_RIGHT: path = "joypad/dpad_right"
+		JOY_BUTTON_GUIDE: path = "joypad/home"
+		JOY_BUTTON_MISC1: path = "joypad/share"
+		_: return ""
 	return Mapper._convert_joypad_path(path, controller, _settings.joypad_fallback)
 
-func _convert_joypad_motion_to_path(axis: int, controller: int,direction):
+
+func _convert_joypad_motion_to_path(axis: int, controller: int,direction) -> String:
 	var path : String = ""
-	
+
 	if axis == JOY_AXIS_LEFT_X and direction == -1:
 		path = "joypad/l_stick_left"
 	elif axis == JOY_AXIS_LEFT_X and direction == 1:
@@ -682,7 +551,7 @@ func _convert_joypad_motion_to_path(axis: int, controller: int,direction):
 		path = "joypad/r_stick_up"
 	elif axis == JOY_AXIS_RIGHT_Y  and direction == 1:
 		path = "joypad/r_stick_down"
-	
+
 	if path == "":
 		match axis:
 			JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y:
@@ -697,10 +566,8 @@ func _convert_joypad_motion_to_path(axis: int, controller: int,direction):
 				return ""
 	return Mapper._convert_joypad_path(path, controller, _settings.joypad_fallback)
 
-var badResources = []
 
 func _load_icon(path: String) -> int:
-	
 	if badResources.has(path):
 		return ERR_FILE_NOT_FOUND
 	
@@ -727,6 +594,7 @@ func _load_icon(path: String) -> int:
 		tex.create_from_image(img)
 	_cached_icons[path] = tex
 	return OK
+
 
 func _defer_texture_load(f: Callable) -> void:
 	_cached_callables_lock.lock()
