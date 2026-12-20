@@ -74,6 +74,7 @@ var audioCountdown = null
 var audioSplitPoint
 @onready var initialY = position.y
 
+
 func _ready() -> void:
 	if Engine.is_editor_hint(): return
 
@@ -343,7 +344,7 @@ func shootBullets():
 	curfirstShotAccuracy = max(curfirstShotAccuracy-1,0)
 
 
-func createDecal(pos,obj,normal):
+func createDecal(pos, obj, normal) -> void:
 	var spr = Sprite3D.new()
 	spr.texture = bulletImpactTexture
 	spr.add_to_group("decals")
@@ -376,7 +377,7 @@ func playExtraSound2(delta: float) -> void:
 	soundPlayer.playExtraSound2()
 
 
-func spawnPuff(pos : Vector3 = Vector3.ZERO):
+func spawnPuff(pos : Vector3 = Vector3.ZERO) -> void:
 	wallHitSprite.one_shot = true
 	var spr = Sprite3D.new()
 	spr.billboard = StandardMaterial3D.BILLBOARD_FIXED_Y

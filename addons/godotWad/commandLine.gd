@@ -1,11 +1,6 @@
 extends Node
 
 
-
-	
-func test():
-	return "this is test"
-
 #func spawn(entStr,gameStr = "Doom"):
 	#entStr = entStr.to_lower()
 	#var ent = ENTG.spawn(get_tree(),entStr,Vector3.ZERO,Vector3.ZERO,gameStr)
@@ -14,39 +9,35 @@ func test():
 		#print('Failed to spawn ' + entStr)
 
 
-
 func idfa():
-	
 	var allWeapons = ["shotgun","super shotgun","chaingun","plasma gun","rocket launcher","chainsaw","BFG"]
-	
+
 	for player in get_tree().get_nodes_in_group("player"):
-		
-		
 		for weaponStr in allWeapons:
-			var node = ENTG.fetchEntity(weaponStr,get_tree(),"Doom",false)
-			
+			var node = ENTG.fetchEntity(weaponStr, get_tree(), "Doom", false)
+
 			if node == null:
 				return null
-			
+
 			node.visible = true
 			player.weaponManager.pickup(node,true,true)
 			player.hp = 200
-		
+			return node
 
-func iddqd():
+
+func iddqd() -> void:
 	for player in get_tree().get_nodes_in_group("player"):
 		player.hp = 99999
 
-func idmus(index:int):
+
+func idmus(index: int):
 	var node : Node = get_tree().get_nodes_in_group("gameMode")[0]
-	
-	if !"loader" in node:
-		return
-	
+
+	if !"loader" in node: return
+
 	var loader = node.loader
 	var mapToMusic = loader.mapToMusic
-	
-	
+
 	var targetSong = null
 	var curMapName = loader.mapName
 	var count = 0
@@ -69,4 +60,3 @@ func idmus(index:int):
 		midiPlayer.play()
 		#loader.mapNode.rawMidiData = data
 	#breakpoint
-	

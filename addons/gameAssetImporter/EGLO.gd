@@ -5,6 +5,7 @@ extends Node
 
 static var curPoint : ColorRect = null
 
+
 static func drawPoint2D(tree : SceneTree, position : Vector2) -> void:
 	var point = ColorRect.new()
 	point.size = Vector2(2,2)

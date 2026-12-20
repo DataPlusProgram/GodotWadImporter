@@ -7,7 +7,7 @@ const consoleShowAction = "showConsole"
 const consoleButtonScancode = KEY_Q
 
 
-static func clearEntityOnDiskCache(game : String, tree : SceneTree) -> void:
+static func clearEntityOnDiskCache(game: String, tree: SceneTree) -> void:
 	game = game.to_lower()
 	if !tree.has_meta("entitiesOnDisk"):
 		return
@@ -26,8 +26,7 @@ static func clearEntityOnDiskCache(game : String, tree : SceneTree) -> void:
 
 
 static func refreshEntityOnDiskCache(tree) -> void:
-	if !tree.has_meta("entitiesOnDisk"):
-		return
+	if !tree.has_meta("entitiesOnDisk"): return
 
 	var eod : Dictionary = tree.get_meta("entitiesOnDisk")
 
@@ -43,7 +42,7 @@ static func refreshEntityOnDiskCache(tree) -> void:
 		eod[gameStr] = newDict
 
 
-static func updateEntitiesOnDisk(tree):
+static func updateEntitiesOnDisk(tree) -> void:
 	var t = getAllEntityDirs()
 	t = getAllEntitiesForDirs(t)
 	tree.set_meta("entitiesOnDisk",t)
@@ -69,38 +68,28 @@ static func fetchEntitiesOnDisk( entity : StringName, tree : SceneTree, game : S
 			return null
 
 		var eod : Dictionary= tree.get_meta("entitiesOnDisk")
-
-		if eod.is_empty():
-			return null
-
+		if eod.is_empty(): return null
 		var targetGame : String = game
-
 		if !eod.has(targetGame):
 			for i in eod.keys():
 				if eod[i].has(entity):
 					targetGame = i
 					break
 
-		if targetGame.is_empty():
-			return
-
+		if targetGame.is_empty(): return
 		if !eod.has(targetGame):
 			lastEodCheck = [targetGame,{}]
 			return
-
 		targetGameEntry = eod[targetGame]
 
 		if game == targetGame:
 			lastEodCheck = [targetGame,targetGameEntry]
 
-	if !targetGameEntry.has(entity):
-		return
-
+	if !targetGameEntry.has(entity): return
 
 	var entityEntry : Array = targetGameEntry[entity]
 
-	if typeof(entityEntry[0]) != TYPE_STRING:
-		return
+	if typeof(entityEntry[0]) != TYPE_STRING: return
 
 	var scenePath : String=  entityEntry[0]
 
@@ -135,98 +124,90 @@ static func getAllEntityDirs() -> Dictionary:
 					if fileName == "entities":
 						ret[gameName] = f.keys()[0]
 	return ret
-	
 
-static func getAllEntitiesForDirs(dict : Dictionary):
-	
-	
-	
+
+static func getAllEntitiesForDirs(dict : Dictionary) -> Dictionary:
 	var ret : Dictionary = {}
-	
+
 	for game in dict.keys():
 		ret[game] = {}
 		var all = getAllFlat(dict[game])
 		for entFile in all:
 			var entStr = entFile.get_file().get_basename()
 			ret[game][entStr] = [entFile,null]
-			
+
 	return ret
 
 
 
 
 
-static func fetchResourcesForEntity(entityStrId : String,tree:SceneTree,game : String):
+static func fetchResourcesForEntity(entityStrId: String, tree: SceneTree, game: String):
 	entityStrId = entityStrId.to_lower()
 	game = game.to_lower()
-	
+
 	var caches  = fetchEntityCaches(tree,game)
-	
+
 	var entityCreator = null
-	
+
 	for cache in caches:
 		entityCreator = getLoader(tree,cache.name.to_lower())
 		
-		if entityCreator == null:
-			continue
-	
-	if entityCreator == null:
-		return
-		
-	
+		if entityCreator == null: continue
+
+	if entityCreator == null: return
+
 	return entityCreator.get
-	
-	
+
+
 static func createMapBlank(mapName : String,tree:SceneTree,game : String) -> Node:
 	return createMap(mapName ,tree,game ,true)
 
 static func createMap(mapName : String,tree:SceneTree,game : String,blank : bool = false) -> Node:
-	
 	var caches  = fetchEntityCaches(tree,game)
-	
+
 	for cache in caches:
 		var t = cache.name.to_lower()
 		var creator = getLoader(tree,cache.name.to_lower())
 		if creator == null:
 			continue
-		
+
 		if !is_instance_valid(creator):
 			continue
-		
+
 		var maps = creator.getMapNames()
-		
+
 		for i in maps.size():
 			maps[i] = maps[i].to_lower()
-		
+
 		if maps.has(mapName):
 			if blank:
 				return creator.createMapBlank(mapName)
 			return creator.createMap(mapName)
 
-		
 	return null
 
-static var cachedRequests : Dictionary = {}
+
+static var cachedRequests: Dictionary = {}
+
 
 static func printMapNames(tree:SceneTree,game : String,blank : bool = false):
 	var runningStr := ""
 	var caches  = fetchEntityCaches(tree,game)
-	
+
 	for cache in caches:
 		var t = cache.name.to_lower()
 		var creator = getLoader(tree,cache.name.to_lower())
 		if creator == null:
 			continue
-		
+
 		if !is_instance_valid(creator):
 			continue
-		
+
 		var maps = creator.getMapNames()
-		
+
 		for i in maps:
 			runningStr += "\n" + i
-		
-		
 
 	return runningStr
 
