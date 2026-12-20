@@ -10,7 +10,8 @@ var walkOverBodies : Array = []
 @export var secret: bool = false
 @onready var isEditor : bool = Engine.is_editor_hint()
 
-func _physics_process(delta):
+
+func _physics_process(delta: float) -> void:
 	if isEditor:
 		return
 	if yeilding:
@@ -25,28 +26,25 @@ func _physics_process(delta):
 	walkOverBodies = []
 
 
-func bin(body):
+func bin(body) -> void:
 	if !overlappingBodies.has(body):
 		overlappingBodies.append(body)
 
-func bout(body):
-	
+
+func bout(body) -> void:
 	if overlappingBodies.has(body):
 		overlappingBodies.erase(body)
 
-func bodyIn(body):
-	
+
+func bodyIn(body) -> void:
 	if body.get_class() != "StaticBody3D":
 		if "interactPressed" in body:
 			if triggerType == WADG.TTYPE.SWITCH1 or triggerType == WADG.TTYPE.SWITCHR:
 				if body.interactPressed == false: return
-			
 			activate()
-			
-			
 
 
-func activate():
+func activate() -> void:
 	set_physics_process(false)
 	var curMap = get_node("../../../")
 	if "modeName" in curMap.get_parent():
@@ -54,15 +52,14 @@ func activate():
 	else:
 		curMap.nextMap()
 
-func walkOverTrigger(body):
+
+func walkOverTrigger(body) -> void:
 	if !walkOverBodies.has(body):
 		walkOverBodies.append(body)
 
+
 func incMap(mapName):
-	
-	
 	if mapName[0] == 'E' and mapName[2] == 'M':
 		return WADG.incrementDoom1Map(mapName,secret)
-	
 	if mapName.substr(0,3) == "MAP":
 		return WADG.incrementDoom2Map(mapName,secret)
