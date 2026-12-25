@@ -16,26 +16,27 @@ var waitingOnCharacterCreation = false
 var characterControllerThread = Thread.new()
 var lastSelectedObject = null
 
-func _enter_tree():
+
+func _enter_tree() -> void:
 	dock = load("res://addons/gameAssetImporter/scenes/toolbar.tscn").instantiate()
 	dock.get_node("createAll").connect("pressed", Callable(self, "openMaker"))
 	
 	add_control_to_container(EditorPlugin.CONTAINER_SPATIAL_EDITOR_MENU,dock)
 	dock.visible = false
 
-	
 
-
-func _handles(object):
+func _handles(object: Object) -> bool:
 	if "name" in object:
-		return object
+		return true
+	return false
+
 
 func _make_visible(visible: bool) -> void:
 	if dock:
 		dock.set_visible(visible)
 
-func _exit_tree():
-	
+
+func _exit_tree() -> void:
 	remove_control_from_container(EditorPlugin.CONTAINER_SPATIAL_EDITOR_MENU,dock)
 	if dock != null:
 		dock.free()

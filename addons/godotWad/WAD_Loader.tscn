@@ -1,59 +1,59 @@
-[gd_scene load_steps=13 format=3 uid="uid://dhl77huh1s1at"]
+[gd_scene format=3 uid="uid://dhl77huh1s1at"]
 
-[ext_resource type="Script" path="res://addons/godotWad/src/wadLoader/wadLoaderScript.gd" id="1"]
-[ext_resource type="Script" path="res://addons/godotWad/src/wadLoader/lumpParser.gd" id="3"]
-[ext_resource type="Script" path="res://addons/godotWad/src/wadLoader/LevelBuilder.gd" id="4"]
-[ext_resource type="Script" path="res://addons/godotWad/src/wadLoader/MeshCombiner.gd" id="5"]
-[ext_resource type="Script" path="res://addons/godotWad/src/thingScripts/thingParser.gd" id="6"]
-[ext_resource type="Script" path="res://addons/godotWad/src/wadLoader/ResourceManager.gd" id="7"]
-[ext_resource type="Script" path="res://addons/godotWad/src/wadLoader/ImagerBuilder.gd" id="8"]
-[ext_resource type="Script" path="res://addons/godotWad/gameModeCreator.gd" id="9"]
-[ext_resource type="Script" path="res://addons/godotWad/src/wadLoader/floorCreator3.gd" id="10"]
-[ext_resource type="Script" path="res://addons/godotWad/src/wadLoader/musConverter.gd" id="11_3hbe1"]
-[ext_resource type="Script" path="res://addons/godotWad/acs.gd" id="12_1y6nm"]
-[ext_resource type="Script" path="res://addons/godotWad/materialManager.gd" id="12_nbowk"]
+[ext_resource type="Script" uid="uid://bhd4yfm0mamsj" path="res://addons/godotWad/src/wadLoader/wadLoaderScript.gd" id="1"]
+[ext_resource type="Script" uid="uid://yllecj5cc3pe" path="res://addons/godotWad/src/wadLoader/lumpParser.gd" id="3"]
+[ext_resource type="Script" uid="uid://bg5xd80quo683" path="res://addons/godotWad/src/wadLoader/LevelBuilder.gd" id="4"]
+[ext_resource type="Script" uid="uid://dlcvw5wailvwt" path="res://addons/godotWad/src/wadLoader/MeshCombiner.gd" id="5"]
+[ext_resource type="Script" uid="uid://yknwxlbs3gk4" path="res://addons/godotWad/src/thingScripts/thingParser.gd" id="6"]
+[ext_resource type="Script" uid="uid://dwji1nm2u12ye" path="res://addons/godotWad/src/wadLoader/ResourceManager.gd" id="7"]
+[ext_resource type="Script" uid="uid://dg71b6qdgxyyq" path="res://addons/godotWad/src/wadLoader/ImagerBuilder.gd" id="8"]
+[ext_resource type="Script" uid="uid://bbd1ppb5xis4d" path="res://addons/godotWad/gameModeCreator.gd" id="9"]
+[ext_resource type="Script" uid="uid://b13jmqr6e7tgp" path="res://addons/godotWad/src/wadLoader/floorCreator3.gd" id="10"]
+[ext_resource type="Script" uid="uid://bqokx1tpj5k4n" path="res://addons/godotWad/src/wadLoader/musConverter.gd" id="11_3hbe1"]
+[ext_resource type="Script" uid="uid://8w25kqhob1a3" path="res://addons/godotWad/acs.gd" id="12_1y6nm"]
+[ext_resource type="Script" uid="uid://cibbilhsn1ogf" path="res://addons/godotWad/materialManager.gd" id="12_nbowk"]
 
-[node name="WadLoader" type="Node3D"]
+[node name="WadLoader" type="Node3D" unique_id=1750618610]
 script = ExtResource("1")
 mergeMesh = 3
 unwrapLightmap = false
 
-[node name="LumpParser" type="Node" parent="."]
+[node name="LumpParser" type="Node" parent="." unique_id=1206809375]
 script = ExtResource("3")
 metadata/hidden = true
 
-[node name="LevelBuilder" type="Node3D" parent="."]
+[node name="LevelBuilder" type="Node3D" parent="." unique_id=1399081562]
 script = ExtResource("4")
 metadata/hidden = true
 
-[node name="ImageBuilder" type="Node" parent="."]
+[node name="ImageBuilder" type="Node" parent="." unique_id=1474080101]
 script = ExtResource("8")
 metadata/hidden = true
 
-[node name="ThingParser" type="Node3D" parent="."]
+[node name="ThingParser" type="Node3D" parent="." unique_id=1809159094]
 script = ExtResource("6")
 metadata/hidden = true
 
-[node name="MeshCombiner" type="Node" parent="."]
+[node name="MeshCombiner" type="Node" parent="." unique_id=1199454826]
 script = ExtResource("5")
 metadata/hidden = true
 
-[node name="ResourceManager" type="Node" parent="."]
+[node name="ResourceManager" type="Node" parent="." unique_id=1635527484]
 script = ExtResource("7")
 metadata/hidden = true
 
-[node name="FloorBuilder3" type="Node" parent="."]
+[node name="FloorBuilder3" type="Node" parent="." unique_id=315840797]
 script = ExtResource("10")
 metadata/hidden = true
 
-[node name="gameModeCreator" type="Node" parent="."]
+[node name="gameModeCreator" type="Node" parent="." unique_id=1605406452]
 script = ExtResource("9")
 
-[node name="musConverter" type="Node" parent="."]
+[node name="musConverter" type="Node" parent="." unique_id=2085894304]
 script = ExtResource("11_3hbe1")
 
-[node name="MaterialManager" type="Node" parent="."]
+[node name="MaterialManager" type="Node" parent="." unique_id=1436940332]
 script = ExtResource("12_nbowk")
 
-[node name="ACS" type="Node" parent="."]
+[node name="ACS" type="Node" parent="." unique_id=393918764]
 script = ExtResource("12_1y6nm")

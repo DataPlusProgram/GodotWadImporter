@@ -1,6 +1,7 @@
 extends Node
 class_name OpcodeMapper
 
+
 enum  SCRIPT{
 	NUMBER,
 	OFFSET,
@@ -399,57 +400,53 @@ var opcodeMap: PackedStringArray =[
 var scriptsInformation : Array = []
 
 
-
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	return
-	var file : FileAccess = FileAccess.open("",FileAccess.READ)
+	var file: FileAccess = FileAccess.open("", FileAccess.READ)
 
 	parseACS(file,0)
 	procScript(file,0)
 	breakpoint
 
-func parseACS(file : FileAccess, offset : int):
+
+func parseACS(file: FileAccess, offset: int) -> void:
 	var startOffset = file.get_position()
 	file.seek(offset)
-	
-	
+
 	var magic = file.get_buffer(4).get_string_from_ascii()
 	if magic != "ACS":
 		breakpoint
-	
+
 	var scriptDirectoryOffset  = file.get_32()
-	
+
 	parseScriptDirectory(file,scriptDirectoryOffset )
 	print(file.get_position())
-	
-		
+
 	#file.seek(startOffset)
 
 
-func parseScriptDirectory(file : FileAccess,offset):
+func parseScriptDirectory(file: FileAccess, offset: int) -> void:
 	var startPos = file.get_position()
 	file.seek(offset)
 	var numberOfScripts = file.get_32()
-	
-	
+
 	for i in numberOfScripts:
 		var scriptNumber = file.get_32()
 		var scriptOffset = file.get_32()
 		var numberArgs = file.get_32()
-		var arr : PackedByteArray = [scriptNumber,scriptOffset,numberArgs]
+		var arr: PackedByteArray = [scriptNumber,scriptOffset,numberArgs]
 		scriptsInformation.append(arr)
-	
+
 	var numberOfStrings = file.get_32()
 	var unk = file.get_32()
 	var t = 9
-	
 
-func procScript(file:FileAccess,index : int):
-	
-	var scriptInfo : PackedByteArray = scriptsInformation[index]
+
+func procScript(file: FileAccess, index: int) -> void:
+	var scriptInfo: PackedByteArray = scriptsInformation[index]
 	file.seek(scriptInfo[SCRIPT.OFFSET])
-	
+
 	var pos = file.get_position()
 	var opcode = file.get_32()
 	var opcode2 = file.get_32()
@@ -460,4 +457,3 @@ func procScript(file:FileAccess,index : int):
 	var t =file.is_big_endian()
 
 	breakpoint
-	

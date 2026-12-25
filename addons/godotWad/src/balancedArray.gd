@@ -1,34 +1,33 @@
-
 extends Resource
 class_name BalancedArray
+
+
 var maxSectionSize = 100
-var array : Array[Array] = [[]]
-var vectorArray : Array[PackedVector3Array] = []
+var array: Array[Array] = [[]]
+var vectorArray: Array[PackedVector3Array] = []
 
-var total = 0
-var curPos = 0
+var total: int = 0
+var curPos: int = 0
 
 
-func add(item):
+func add(item) -> int:
 	var smallestSize = INF
 	var smallestSectionIndex = INF
 	for sectionIdx in array.size():
 		if array[sectionIdx].size() < smallestSize:
 			smallestSize = array[sectionIdx].size()
 			smallestSectionIndex = sectionIdx
-	
+
 	if smallestSize < maxSectionSize:
 		array[smallestSectionIndex].append(item)
-	
 	else:
 		array = splitArray()
 		add(item)
-		
-	
+
 	var total = 0
 	for sectionIdx in array.size():
 		total+= array[sectionIdx].size()
-		
+
 	return total
 
 
@@ -76,19 +75,18 @@ func eraseFromItemFromSection(section : Array, item) -> void:
 		return
 
 func getNext() -> Array:
-	curPos =(curPos + 1)%array.size()
-	
+	curPos =(curPos + 1) % array.size()
+
 	#print(curPos)
-	
+
 	var pos = 0
 	var curArr = array[curPos]
-	
-	
+
 	while pos < curArr.size():
 		if !is_instance_valid(curArr[pos]):
 			curArr.remove_at(pos)
 			pos = max(pos -1,0)
 			continue
-		pos+=1
-	
+		pos += 1
+
 	return curArr

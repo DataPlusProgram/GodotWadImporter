@@ -1,9 +1,9 @@
-[gd_scene load_steps=3 format=3 uid="uid://coxftrhkte0tg"]
+[gd_scene format=3 uid="uid://coxftrhkte0tg"]
 
-[ext_resource type="Script" path="res://addons/godotWad/scenes/player/Camera2D.gd" id="1"]
-[ext_resource type="Script" path="res://addons/godotWad/scenes/player/HUD.gd" id="2"]
+[ext_resource type="Script" uid="uid://bm7wpxn4p0kh8" path="res://addons/godotWad/scenes/player/Camera2D.gd" id="1"]
+[ext_resource type="Script" uid="uid://hyh5o30ryaq4" path="res://addons/godotWad/scenes/player/HUD.gd" id="2"]
 
-[node name="SubViewportContainer" type="SubViewportContainer"]
+[node name="SubViewportContainer" type="SubViewportContainer" unique_id=2144214624]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -12,18 +12,18 @@ offset_bottom = -467.0
 stretch = true
 script = ExtResource("2")
 
-[node name="Control" type="SubViewport" parent="."]
+[node name="Control" type="SubViewport" parent="." unique_id=823594577]
 transparent_bg = true
 handle_input_locally = false
 size = Vector2i(407, 181)
 render_target_update_mode = 4
 
-[node name="Label" type="Label" parent="Control"]
+[node name="Label" type="Label" parent="Control" unique_id=1048068382]
 offset_right = 39.0
 offset_bottom = 16.0
 text = "100"
 
-[node name="Camera2D" type="Camera2D" parent="Control"]
+[node name="Camera2D" type="Camera2D" parent="Control" unique_id=824750515]
 anchor_mode = 0
 zoom = Vector2(0.139785, 0.120301)
 script = ExtResource("1")
